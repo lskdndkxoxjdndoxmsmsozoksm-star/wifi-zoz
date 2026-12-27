@@ -21,9 +21,13 @@ jobs:
       - name: Initialize and Build Flutter App
         run: |
           flutter create . --project-name wifi_zoz --org com.wifzoz.app
-          cp -r custom_files/lib/* lib/ || true
-          cp -r custom_files/android/* android/ || true
-          cp custom_files/pubspec.yaml pubspec.yaml || true
+          cp -r custom_files/lib/* lib/
+          cp custom_files/pubspec.yaml pubspec.yaml
+          cp custom_files/android/app/src/main/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+          MAIN_KT=$(find android/app/src/main/kotlin -name "MainActivity.kt")
+          PKG_LINE=$(head -n 1 "$MAIN_KT")
+          echo "$PKG_LINE" > "$MAIN_KT"
+          tail -n +2 custom_files/android/app/src/main/kotlin/com/wifzoz/app/wifi_zoz/MainActivity.kt >> "$MAIN_KT"
           flutter pub get
           flutter build apk --release
       - name: Upload APK
